@@ -1,0 +1,60 @@
+1. Explain the main difference between model training and model inference. 
+
+Model training is the process where the model learns from data. 
+The computer adjusts weights and improves accuracy by comparing predictions with actual answers. 
+It needs a lot of data, GPU power, and time.
+
+Model inference is when we use the trained model to make predictions or generate outputs on new data. 
+It’s only a forward pass (no learning), and it should be fast and efficient because it’s used in real applications.
+
+2. What techniques can you use to reduce inference latency for large language models (LLMs)? 
+
+To make LLMs faster during inference, we can:
+    1. Quantization: Use lower precision (like INT8 instead of FP32) to speed up computation.
+    2. Model distillation: Use a smaller model trained from a big one for faster results.
+    3. Speculative decoding: Use a smaller draft model to generate several tokens ahead and verify 
+        them with the main model, improving token generation throughput.
+    4. Batching: Combine multiple user requests together for efficient GPU use.
+    5. KV caching: Save attention states from previous tokens so we don’t repeat the same work.
+    6. Optimized hardware & kernels: Use GPUs/TPUs and libraries like FlashAttention or TensorRT.
+    7. Parallelism: Split the model across devices (tensor or pipeline parallelism).
+ 
+
+3. Describe how quantization and speculative decoding improve inference performance. 
+    . Quantization: 
+        Quantization reduces the numeric precision of model parameters (e.g., from FP32 → INT8). 
+        This decreases model size, reduces memory transfer time, and speeds up matrix 
+        multiplications — all with minimal loss in accuracy. For instance, quantizing a 13B LLM 
+        can reduce its memory footprint by 60–70% and inference latency by 2–3×. 
+        Frameworks like PyTorch’s torch.quantization, Hugging Face’s bitsandbytes, or ggml for 
+        LLaMA are popular for this.
+
+    · Speculative Decoding: 
+        Instead of generating tokens one by one with a large model, speculative decoding uses a 
+        smaller “draft” model to predict multiple tokens at once. 
+        The large model then verifies those tokens in parallel. 
+        If they’re correct, they’re accepted; if not, the main model corrects them. 
+        This approach can yield up to 2×–3× faster decoding without quality loss and is used in 
+        production systems like OpenAI’s GPT models.
+
+    In essence — quantization accelerates the math, while speculative decoding accelerates the generation process.
+
+4. What are some challenges of deploying open-source LLMs (e.g., Llama or Qwen) in production? 
+    Hardware cost: These models are huge and need expensive GPUs. 
+    Latency: Hard to keep response time low for big models.
+    Scaling: Managing many users at once is tricky.
+    Licensing: Some open models have usage limits.
+    Security & safety: You need your own filters to stop unsafe or biased outputs.
+    Maintenance: Keeping models updated and monitored is extra work.
+
+5. Explain how an inference API like Baseten or Modal differs from using a hosted API like OpenAI. 
+
+    Baseten or Modal:
+    - You deploy your own model on their platform.
+    - You control the code, environment, and optimization.
+    - It’s flexible but needs more setup and some ML knowledge.
+ 
+    OpenAI API:
+    - The model is fully managed by OpenAI.
+    - You just send a prompt and get a response — no need to worry about servers, scaling, or optimization.
+    - Easier to use but less control.
